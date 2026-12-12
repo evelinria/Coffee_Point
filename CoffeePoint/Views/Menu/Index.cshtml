@@ -1,0 +1,47 @@
+﻿@model List<CoffeePoint.Models.MenuItem>
+@{
+    ViewData["Title"] = "Меню кав'ярні";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 id="page-title">Меню кав'ярні</h2>
+    <a class="btn btn-primary" id="btn-add-menu" asp-action="Create">+ Додати позицію</a>
+</div>
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-sm btn-outline-dark" id="filter-all">Усі</a>
+    <a asp-action="Index" asp-route-category="Кавові напої" class="btn btn-sm btn-outline-dark" id="filter-coffee">Кавові напої</a>
+    <a asp-action="Index" asp-route-category="Чай та інші напої" class="btn btn-sm btn-outline-dark" id="filter-tea">Чай та інші напої</a>
+    <a asp-action="Index" asp-route-category="Десерти та випічка" class="btn btn-sm btn-outline-dark" id="filter-desserts">Десерти та випічка</a>
+</div>
+
+<table class="table table-bordered" id="menu-table">
+    <thead class="table-light">
+        <tr>
+            <th>Назва</th>
+            <th>Категорія</th>
+            <th>Ціна (грн)</th>
+            <th>Склад (рецепт)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td class="fw-bold">@item.Title</td>
+                <td>@item.Category</td>
+                <td>@item.BasePrice</td>
+                <td>
+                    @if (item.RecipeItems.Any())
+                    {
+                        @string.Join(", ", item.RecipeItems.Select(r => $"{r.Ingredient?.Name}: {r.RequiredAmount} {r.Ingredient?.Unit}"))
+                    }
+                    else
+                    {
+                        <span class="text-muted">Без рецепта</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

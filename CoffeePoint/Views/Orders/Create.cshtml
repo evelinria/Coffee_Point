@@ -1,0 +1,37 @@
+﻿@using CoffeePoint.Models
+@{
+    ViewData["Title"] = "Оформлення замовлення";
+    var menuItems = ViewBag.MenuItems as List<MenuItem> ?? new List<MenuItem>();
+}
+
+<h2 class="mb-3" id="page-title">Нове замовлення</h2>
+
+@if (ViewBag.ErrorMessage != null)
+{
+    <div class="alert alert-danger" id="order-error-alert">@ViewBag.ErrorMessage</div>
+}
+
+<form asp-action="Create" method="post" class="col-md-6" id="order-form">
+    <div class="mb-3">
+        <label class="form-label">Оберіть позицію меню</label>
+        <select name="menuItemId" class="form-select" id="select-menu-item">
+            @foreach (var item in menuItems)
+            {
+                <option value="@item.Id">@item.Title — @item.BasePrice грн</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Кількість порцій (від 1 до 20)</label>
+        <input type="number" name="quantity" value="1" class="form-control" id="input-quantity" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Промокод (COFFEE15, VIP25 — необов'язково)</label>
+        <input type="text" name="promoCode" class="form-control" id="input-promo" placeholder="Введіть промокод" />
+    </div>
+
+    <button type="submit" class="btn btn-success fw-bold" id="btn-submit-order">Підтвердити замовлення</button>
+    <a asp-action="Index" class="btn btn-secondary">Назад до списку</a>
+</form>

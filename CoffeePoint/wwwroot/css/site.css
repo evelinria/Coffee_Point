@@ -1,0 +1,66 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+
+body {
+    background-color: #F6EFE6;
+    color: #2C1E16;
+}
+
+.navbar-coffee {
+    background-color: #2C1A12 !important;
+    box-shadow: 0 2px 8px rgba(44, 26, 18, 0.25);
+}
+
+    .navbar-coffee .navbar-brand {
+        color: #FFF8F0 !important;
+    }
+
+    .navbar-coffee .nav-link {
+        color: #D7C3B3 !important;
+        transition: color 0.2s ease;
+    }
+
+        .navbar-coffee .nav-link:hover {
+            color: #FFD166 !important;
+        }
+
+.card, .table {
+    background-color: #FFFDF9;
+    border-color: #E5D5C5;
+}
+
+    .table thead th {
+        background-color: #EFE3D3;
+        color: #2C1A12;
+        border-bottom: 2px solid #D5BFA9;
+    }

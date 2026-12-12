@@ -1,0 +1,48 @@
+﻿@model List<CoffeePoint.Models.Ingredient>
+@{
+    ViewData["Title"] = "Склад інгредієнтів";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 id="page-title">Склад інгредієнтів</h2>
+    <a class="btn btn-primary" id="btn-add-ingredient" asp-action="Create">+ Додати ресурс</a>
+</div>
+
+<table class="table table-bordered table-hover" id="ingredients-table">
+    <thead class="table-light">
+        <tr>
+            <th>Назва</th>
+            <th>Залишок</th>
+            <th>Мін. поріг</th>
+            <th>Статус</th>
+            <th>Поповнення складу</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr data-ingredient-name="@item.Name">
+                <td class="ing-name fw-bold">@item.Name</td>
+                <td class="ing-stock">@item.StockQuantity @item.Unit</td>
+                <td>@item.MinThreshold @item.Unit</td>
+                <td>
+                    @if (item.IsLowStock)
+                    {
+                        <span class="badge bg-danger">Критичний</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">Норма</span>
+                    }
+                </td>
+                <td>
+                    <form asp-action="Restock" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="number" name="amount" step="1" min="1" value="100" class="form-control form-control-sm" style="width: 100px;" />
+                        <button type="submit" class="btn btn-sm btn-outline-success">Поповнити</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

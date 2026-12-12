@@ -1,0 +1,68 @@
+﻿@using CoffeePoint.Models
+@{
+    ViewData["Title"] = "Дашборд кав'ярні";
+    var alerts = ViewBag.LowStockAlerts as List<Ingredient> ?? new List<Ingredient>();
+}
+
+<h2 class="mb-4" id="page-title">Панель керування CoffeePoint</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Позицій у меню</h5>
+                <p class="card-text fs-3 fw-bold" id="stat-menu-count">@ViewBag.MenuCount</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Усього замовлень</h5>
+                <p class="card-text fs-3 fw-bold" id="stat-orders-count">@ViewBag.TotalOrders</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-dark mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Виручка (грн)</h5>
+                <p class="card-text fs-3 fw-bold" id="stat-revenue">@ViewBag.TotalRevenue</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-danger" id="low-stock-panel">
+    <div class="card-header bg-danger text-white fw-bold">
+        Критичні залишки на складі (потребують закупівлі)
+    </div>
+    <div class="card-body">
+        @if (!alerts.Any())
+        {
+            <p class="text-success mb-0" id="no-alerts-msg">Усіх інгредієнтів достатньо на складі.</p>
+        }
+        else
+        {
+            <table class="table table-sm mb-0" id="low-stock-table">
+                <thead>
+                    <tr>
+                        <th>Ресурс</th>
+                        <th>Залишок</th>
+                        <th>Мінімальний поріг</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in alerts)
+                    {
+                        <tr class="table-warning">
+                            <td>@item.Name</td>
+                            <td class="fw-bold text-danger">@item.StockQuantity @item.Unit</td>
+                            <td>@item.MinThreshold @item.Unit</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

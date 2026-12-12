@@ -1,0 +1,54 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CoffeePoint</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-dark navbar-coffee mb-4">
+            <div class="container">
+                <a class="navbar-brand fw-bold" id="nav-brand" asp-controller="Home" asp-action="Index">☕ CoffeePoint</a>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link" id="nav-dashboard" asp-controller="Home" asp-action="Index">Дашборд</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="nav-menu" asp-controller="Menu" asp-action="Index">Меню</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="nav-ingredients" asp-controller="Ingredients" asp-action="Index">Склад</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="nav-orders" asp-controller="Orders" asp-action="Index">Замовлення</a>
+                        </li>
+                    </ul>
+                    <a class="btn btn-warning btn-sm fw-bold" id="nav-new-order" asp-controller="Orders" asp-action="Create">+ Новий чек</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success" id="alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger" id="alert-error">@TempData["Error"]</div>
+        }
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
