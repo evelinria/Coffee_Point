@@ -12,7 +12,7 @@ namespace CoffeePoint.Services
             _ingredientRepo = ingredientRepo;
         }
 
-        // Поповнення залишків на складі
+        //Поповнення залишків на складі
         public async Task RestockIngredientAsync(int ingredientId, double addedAmount)
         {
             if (addedAmount <= 0)
@@ -26,7 +26,7 @@ namespace CoffeePoint.Services
             await _ingredientRepo.UpdateAsync(ingredient);
         }
 
-        // ФІЧА 5: Отримання списку ресурсів із критичним залишком (StockQuantity <= MinThreshold)
+        //Фіча 5: Отримання списку ресурсів із критичним залишком
         public async Task<List<Ingredient>> GetLowStockAlertsAsync()
         {
             var allIngredients = await _ingredientRepo.GetAllAsync();

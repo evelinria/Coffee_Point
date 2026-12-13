@@ -127,7 +127,7 @@ namespace CoffeePoint.UITests
         [Fact]
         public void Orders_InvalidPromoCode_DisplaysBusinessError()
         {
-            // Крок 1: Створюємо власну позицію без прив'язки до складу, щоб тест не залежав від залишків
+            //Створюємо власну позицію без прив'язки до складу, щоб тест не залежав від залишків
             string uniqueItem = $"Круасан_{Guid.NewGuid().ToString("N")[..5]}";
             Driver.Navigate().GoToUrl($"{BaseUrl}/Menu/Create");
             WaitForVisible(By.Id("input-title")).SendKeys(uniqueItem);
@@ -137,7 +137,7 @@ namespace CoffeePoint.UITests
             WaitForVisible(By.Id("btn-submit-menu")).Click();
             WaitForVisible(By.Id("alert-success"));
 
-            // Крок 2: Оформлюємо замовлення на цю позицію з недійсним промокодом
+            //Оформлюємо замовлення на цю позицію з недійсним промокодом
             Driver.Navigate().GoToUrl($"{BaseUrl}/Orders/Create");
             new SelectElement(WaitForVisible(By.Id("select-menu-item"))).SelectByText($"{uniqueItem} — 65 грн");
 

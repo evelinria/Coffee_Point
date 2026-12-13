@@ -18,13 +18,13 @@ namespace CoffeePoint.UnitTests
         }
 
         /// <summary>
-        /// Позитивний тест + межа (Фіча 5): Перевіряє фільтрацію інгредієнтів на межі (500 <= 500) та нижче порогу (15 <= 50).
+        /// Позитивний тест + (Фіча 5): Перевіряє фільтрацію інгредієнтів на межі та нижче порогу.
         /// Типи перевірок: Assert.Equal, Assert.Contains, Assert.DoesNotContain, Assert.False.
         /// </summary>
         [Fact]
         public async Task GetLowStockAlertsAsync_ReturnsOnlyIngredientsAtOrBelowThreshold()
         {
-            // Arrange
+            //Arrange
             var ingredients = new List<Ingredient>
             {
                 new Ingredient { Id = 1, Name = "Кава", StockQuantity = 1000, MinThreshold = 300 },
@@ -33,10 +33,10 @@ namespace CoffeePoint.UnitTests
             };
             _mockIngredientRepo.Setup(r => r.GetAllAsync()).ReturnsAsync(ingredients);
 
-            // Act
+            //Act
             var alerts = await _service.GetLowStockAlertsAsync();
 
-            // Assert
+            //Assert
             Assert.Equal(2, alerts.Count);
             Assert.Contains(alerts, i => i.Name == "Молоко");
             Assert.Contains(alerts, i => i.Name == "Стаканчики");
@@ -45,47 +45,47 @@ namespace CoffeePoint.UnitTests
         }
 
         /// <summary>
-        /// Негативний / порожній сценарій (Фіча 5): Перевіряє повернення порожнього списку, коли всіх запасів достатньо.
+        /// Негативний/порожній сценарій (Фіча 5): Перевіряє повернення порожнього списку, коли всіх запасів достатньо.
         /// Типи перевірок: Assert.Empty.
         /// </summary>
         [Fact]
         public async Task GetLowStockAlertsAsync_AllStocksSufficient_ReturnsEmptyList()
         {
-            // Arrange
+            //Arrange
             var ingredients = new List<Ingredient>
             {
                 new Ingredient { Id = 1, Name = "Цукор", StockQuantity = 2000, MinThreshold = 500 }
             };
             _mockIngredientRepo.Setup(r => r.GetAllAsync()).ReturnsAsync(ingredients);
 
-            // Act
+            //Act
             var alerts = await _service.GetLowStockAlertsAsync();
 
-            // Assert
+            //Assert
             Assert.Empty(alerts);
         }
 
         /// <summary>
-        /// Позитивний тест (Склад): Перевіряє коректне поповнення залишку інгредієнта на складі.
+        /// Позитивний тест: Перевіряє коректне поповнення залишку інгредієнта на складі.
         /// Типи перевірок: Assert.Equal + Moq.Verify(Times.Once).
         /// </summary>
         [Fact]
         public async Task RestockIngredientAsync_ValidAmount_IncreasesStock()
         {
-            // Arrange
+            //Arrange
             var milk = new Ingredient { Id = 1, Name = "Молоко", StockQuantity = 200 };
             _mockIngredientRepo.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(milk);
 
-            // Act
+            //Act
             await _service.RestockIngredientAsync(1, 800);
 
-            // Assert
+            //Assert
             Assert.Equal(1000, milk.StockQuantity);
             _mockIngredientRepo.Verify(r => r.UpdateAsync(milk), Times.Once);
         }
 
         /// <summary>
-        /// Негативний тест на межу (Склад): Перевіряє заборону поповнення на 0 або від'ємне значення.
+        /// Негативний тест на межу: Перевіряє заборону поповнення на 0 або від'ємне значення.
         /// Типи перевірок: Assert.ThrowsAsync + Moq.Verify(Times.Never).
         /// </summary>
         [Theory]
@@ -93,22 +93,22 @@ namespace CoffeePoint.UnitTests
         [InlineData(-100)]
         public async Task RestockIngredientAsync_ZeroOrNegativeAmount_ThrowsArgumentException(double invalidAmount)
         {
-            // Act & Assert
+            //Act & Assert
             await Assert.ThrowsAsync<ArgumentException>(() => _service.RestockIngredientAsync(1, invalidAmount));
             _mockIngredientRepo.Verify(r => r.UpdateAsync(It.IsAny<Ingredient>()), Times.Never);
         }
 
         /// <summary>
-        /// Негативний тест (Склад): Перевіряє виняток KeyNotFoundException при спробі поповнити неіснуючий інгредієнт.
+        /// Негативний тест: Перевіряє виняток KeyNotFoundException при спробі поповнити неіснуючий інгредієнт.
         /// Типи перевірок: Assert.ThrowsAsync.
         /// </summary>
         [Fact]
         public async Task RestockIngredientAsync_IngredientNotFound_ThrowsKeyNotFoundException()
         {
-            // Arrange
+            //Arrange
             _mockIngredientRepo.Setup(r => r.GetByIdAsync(999)).ReturnsAsync((Ingredient?)null);
 
-            // Act & Assert
+            //Act & Assert
             await Assert.ThrowsAsync<KeyNotFoundException>(() => _service.RestockIngredientAsync(999, 500));
         }
     }

@@ -12,7 +12,7 @@ namespace CoffeePoint.UITests
         {
             if (!IsServerRunning())
             {
-                // Знаходимо шлях до папки основного проєкту CoffeePoint
+                //Пошук шляху до папки основного проєкту CoffeePoint
                 var solutionDir = Directory.GetParent(AppContext.BaseDirectory)!.Parent!.Parent!.Parent!.Parent!.FullName;
                 var webProjectPath = Path.Combine(solutionDir, "CoffeePoint");
 

@@ -22,14 +22,14 @@ namespace CoffeePoint.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Заборона видалення інгредієнта, якщо він використовується в рецептах
+            //Заборона видалення інгредієнта, якщо він використовується в рецептах
             modelBuilder.Entity<RecipeItem>()
                 .HasOne(r => r.Ingredient)
                 .WithMany(i => i.RecipeItems)
                 .HasForeignKey(r => r.IngredientId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Налаштування точності для грошових полів
+            //Налаштування точності для грошових полів
             modelBuilder.Entity<MenuItem>()
                 .Property(m => m.BasePrice)
                 .HasPrecision(18, 2);

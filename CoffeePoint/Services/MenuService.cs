@@ -14,7 +14,7 @@ namespace CoffeePoint.Services
             _ingredientRepo = ingredientRepo;
         }
 
-        // Розрахунок максимальної кількості порцій, яку можна приготувати з наявних запасів
+        //Розрахунок максимальної кількості порцій, яку можна приготувати з наявних запасів
         public async Task<int> CalculateMaxAvailablePortionsAsync(int menuItemId)
         {
             var menuItem = await _menuRepo.GetByIdWithRecipesAsync(menuItemId);

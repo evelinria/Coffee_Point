@@ -17,7 +17,7 @@ namespace CoffeePoint.UITests
             string ingName = $"Сироп_Лаванда_{Guid.NewGuid().ToString("N")[..4]}";
             string drinkName = $"Лавандовий_Раф_{Guid.NewGuid().ToString("N")[..4]}";
 
-            // Крок 1: Створюємо інгредієнт на складі
+            //Створюємо інгредієнт на складі
             Driver.Navigate().GoToUrl($"{BaseUrl}/Ingredients/Create");
             WaitForVisible(By.Id("input-name")).SendKeys(ingName);
             new SelectElement(WaitForVisible(By.Id("input-unit"))).SelectByValue("мл");
@@ -30,7 +30,7 @@ namespace CoffeePoint.UITests
             WaitForVisible(By.Id("btn-submit-ingredient")).Click();
             WaitForVisible(By.Id("alert-success"));
 
-            // Крок 2: Створюємо напій із прив'язкою до щойно створеного інгредієнта
+            //Створюємо напій із прив'язкою до щойно створеного інгредієнта
             Driver.Navigate().GoToUrl($"{BaseUrl}/Menu/Create");
             WaitForVisible(By.Id("input-title")).SendKeys(drinkName);
             new SelectElement(WaitForVisible(By.Id("input-category"))).SelectByValue("Кавові напої");
@@ -47,7 +47,7 @@ namespace CoffeePoint.UITests
 
             WaitForVisible(By.Id("btn-submit-menu")).Click();
 
-            // Крок 3: Перевіряємо в таблиці меню наявність напою та його рецептурної норми
+            //Перевіряємо в таблиці меню наявність напою та його рецептурної норми
             var menuTable = WaitForVisible(By.Id("menu-table"));
             Assert.Contains(drinkName, menuTable.Text);
             Assert.Contains($"{ingName}: 30 мл", menuTable.Text);
@@ -62,7 +62,7 @@ namespace CoffeePoint.UITests
             string ingName = $"Матча_Пудра_{Guid.NewGuid().ToString("N")[..4]}";
             string drinkName = $"Матча_Тонік_{Guid.NewGuid().ToString("N")[..4]}";
 
-            // Крок 1: Додаємо інгредієнт із запасом 500 г
+            //Додаємо інгредієнт із запасом 500 г
             Driver.Navigate().GoToUrl($"{BaseUrl}/Ingredients/Create");
             WaitForVisible(By.Id("input-name")).SendKeys(ingName);
             var stockInput = WaitForVisible(By.Id("input-stock"));
@@ -74,7 +74,7 @@ namespace CoffeePoint.UITests
             WaitForVisible(By.Id("btn-submit-ingredient")).Click();
             WaitForVisible(By.Id("alert-success"));
 
-            // Крок 2: Створюємо напій ціною 100 грн з витратою 20 г на порцію
+            //Створюємо напій ціною 100 грн з витратою 20 г на порцію
             Driver.Navigate().GoToUrl($"{BaseUrl}/Menu/Create");
             WaitForVisible(By.Id("input-title")).SendKeys(drinkName);
             var priceInput = WaitForVisible(By.Id("input-price"));
@@ -87,7 +87,7 @@ namespace CoffeePoint.UITests
             WaitForVisible(By.Id("btn-submit-menu")).Click();
             WaitForVisible(By.Id("alert-success"));
 
-            // Крок 3: Оформлюємо замовлення на 2 порції з промокодом COFFEE15 (200 грн - 15% = 170 грн)
+            //Оформлюємо замовлення на 2 порції з промокодом COFFEE15
             Driver.Navigate().GoToUrl($"{BaseUrl}/Orders/Create");
             new SelectElement(WaitForVisible(By.Id("select-menu-item"))).SelectByText($"{drinkName} — 100 грн");
             var qtyInput = WaitForVisible(By.Id("input-quantity"));
@@ -99,7 +99,7 @@ namespace CoffeePoint.UITests
             var successAlert = WaitForVisible(By.Id("alert-success"));
             Assert.Contains("170", successAlert.Text);
 
-            // Крок 4: Переходимо на склад і перевіряємо, що списалося 2 * 20г = 40г (залишок 460 г)
+            //Переходимо на склад і перевіряємо, що списалося 2 * 20г = 40г 
             Driver.Navigate().GoToUrl($"{BaseUrl}/Ingredients");
             var row = WaitForVisible(By.CssSelector($"tr[data-ingredient-name='{ingName}']"));
             Assert.Contains("460 г", row.FindElement(By.ClassName("ing-stock")).Text);
@@ -114,7 +114,7 @@ namespace CoffeePoint.UITests
             string ingName = $"Какао_Порошок_{Guid.NewGuid().ToString("N")[..4]}";
             string drinkName = $"Гарячий_Шоколад_{Guid.NewGuid().ToString("N")[..4]}";
 
-            // Крок 1: Створюємо інгредієнт (300 г) та напій (витрата 50 г)
+            //Створюємо інгредієнт та напій
             Driver.Navigate().GoToUrl($"{BaseUrl}/Ingredients/Create");
             WaitForVisible(By.Id("input-name")).SendKeys(ingName);
             var stockInput = WaitForVisible(By.Id("input-stock"));
@@ -138,7 +138,7 @@ namespace CoffeePoint.UITests
             WaitForVisible(By.Id("btn-submit-menu")).Click();
             WaitForVisible(By.Id("alert-success"));
 
-            // Крок 2: Оформлюємо 2 порції (списується 100 г -> на складі стає 200 г)
+            //Оформлюємо 2 порції
             Driver.Navigate().GoToUrl($"{BaseUrl}/Orders/Create");
             new SelectElement(WaitForVisible(By.Id("select-menu-item"))).SelectByText($"{drinkName} — 90 грн");
             var qtyInput = WaitForVisible(By.Id("input-quantity"));
@@ -147,7 +147,7 @@ namespace CoffeePoint.UITests
             WaitForVisible(By.Id("btn-submit-order")).Click();
             WaitForVisible(By.Id("alert-success"));
 
-            // Крок 3: Натискаємо "Скасувати" на щойно створеному замовленні (верхній рядок таблиці)
+            //Натискаємо "Скасувати" на щойно створеному замовленні
             var firstCancelBtn = WaitForVisible(By.CssSelector("#orders-table tbody tr:first-child .btn-cancel-order"));
             firstCancelBtn.Click();
 
@@ -157,7 +157,7 @@ namespace CoffeePoint.UITests
             var statusBadge = WaitForVisible(By.CssSelector("#orders-table tbody tr:first-child .order-status"));
             Assert.Equal("Скасовано", statusBadge.Text.Trim());
 
-            // Крок 4: Перевіряємо на складі, що залишок повернувся до початкових 300 г
+            //Перевіряємо на складі, що залишок повернувся до початкових 300 г
             Driver.Navigate().GoToUrl($"{BaseUrl}/Ingredients");
             var row = WaitForVisible(By.CssSelector($"tr[data-ingredient-name='{ingName}']"));
             Assert.Contains("300 г", row.FindElement(By.ClassName("ing-stock")).Text);
@@ -172,7 +172,7 @@ namespace CoffeePoint.UITests
             string ingName = $"Вершки_10_{Guid.NewGuid().ToString("N")[..4]}";
             string drinkName = $"Флет_Вайт_{Guid.NewGuid().ToString("N")[..4]}";
 
-            // Крок 1: Створюємо інгредієнт із запасом 200 мл та критичним порогом 100 мл
+            //Створюємо інгредієнт із запасом 200 мл та критичним порогом 100 мл
             Driver.Navigate().GoToUrl($"{BaseUrl}/Ingredients/Create");
             WaitForVisible(By.Id("input-name")).SendKeys(ingName);
             new SelectElement(WaitForVisible(By.Id("input-unit"))).SelectByValue("мл");
@@ -185,7 +185,7 @@ namespace CoffeePoint.UITests
             WaitForVisible(By.Id("btn-submit-ingredient")).Click();
             WaitForVisible(By.Id("alert-success"));
 
-            // Крок 2: Створюємо напій з витратою 150 мл (після 1 замовлення залишиться 50 мл <= 100 мл)
+            //Створюємо напій з витратою 150 мл
             Driver.Navigate().GoToUrl($"{BaseUrl}/Menu/Create");
             WaitForVisible(By.Id("input-title")).SendKeys(drinkName);
             var priceInput = WaitForVisible(By.Id("input-price"));
@@ -198,18 +198,18 @@ namespace CoffeePoint.UITests
             WaitForVisible(By.Id("btn-submit-menu")).Click();
             WaitForVisible(By.Id("alert-success"));
 
-            // Крок 3: Оформлюємо 1 порцію напою
+            //Оформлюємо 1 порцію напою
             Driver.Navigate().GoToUrl($"{BaseUrl}/Orders/Create");
             new SelectElement(WaitForVisible(By.Id("select-menu-item"))).SelectByText($"{drinkName} — 95 грн");
             WaitForVisible(By.Id("btn-submit-order")).Click();
             WaitForVisible(By.Id("alert-success"));
 
-            // Крок 4: Перевіряємо на Дашборді, що інгредієнт з'явився в таблиці критичних залишків
+            //Перевіряємо на Дашборді, що інгредієнт з'явився в таблиці критичних залишків
             Driver.Navigate().GoToUrl(BaseUrl);
             var alertTable = WaitForVisible(By.Id("low-stock-table"));
             Assert.Contains(ingName, alertTable.Text);
 
-            // Крок 5: Поповнюємо склад на +100 мл (50 + 100 = 150 мл > 100 мл)
+            //Поповнюємо склад на +100 мл
             Driver.Navigate().GoToUrl($"{BaseUrl}/Ingredients");
             var row = WaitForVisible(By.CssSelector($"tr[data-ingredient-name='{ingName}']"));
             var restockBtn = row.FindElement(By.TagName("button"));
@@ -218,7 +218,7 @@ namespace CoffeePoint.UITests
 
             WaitForVisible(By.Id("alert-success"));
 
-            // Крок 6: Перевіряємо на Дашборді, що попередження для цього інгредієнта зникло
+            //Перевіряємо на Дашборді, що попередження для цього інгредієнта зникло
             Driver.Navigate().GoToUrl(BaseUrl);
             var updatedPanel = WaitForVisible(By.Id("low-stock-panel"));
             Assert.DoesNotContain(ingName, updatedPanel.Text);

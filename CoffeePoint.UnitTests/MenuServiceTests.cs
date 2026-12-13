@@ -20,13 +20,13 @@ namespace CoffeePoint.UnitTests
         }
 
         /// <summary>
-        /// Позитивний тест (Меню): Перевіряє розрахунок доступних порцій за найменшим залишком інгредієнта у рецепті.
+        /// Позитивний тест: Перевіряє розрахунок доступних порцій за найменшим залишком інгредієнта у рецепті.
         /// Типи перевірок: Assert.Equal, Assert.InRange.
         /// </summary>
         [Fact]
         public async Task CalculateMaxAvailablePortionsAsync_ValidRecipe_ReturnsLimitingPortionCount()
         {
-            // Arrange (Кави вистачить на 50 порцій, молока — лише на 4 порції -> результат має бути 4)
+            //Arrange
             var beans = new Ingredient { Id = 1, StockQuantity = 900 };
             var milk = new Ingredient { Id = 2, StockQuantity = 850 };
             var latte = new MenuItem
@@ -41,43 +41,43 @@ namespace CoffeePoint.UnitTests
             };
             _mockMenuRepo.Setup(r => r.GetByIdWithRecipesAsync(1)).ReturnsAsync(latte);
 
-            // Act
+            //Act
             int portions = await _service.CalculateMaxAvailablePortionsAsync(1);
 
-            // Assert
+            //Assert
             Assert.Equal(4, portions);
             Assert.InRange(portions, 1, 10);
         }
 
         /// <summary>
-        /// Негативний тест (Меню): Перевіряє, що для вимкненої з продажу позиції повертається 0 доступних порцій.
+        /// Негативний тест: Перевіряє, що для вимкненої з продажу позиції повертається 0 доступних порцій.
         /// Типи перевірок: Assert.Equal.
         /// </summary>
         [Fact]
         public async Task CalculateMaxAvailablePortionsAsync_UnavailableItem_ReturnsZero()
         {
-            // Arrange
+            //Arrange
             var item = new MenuItem { Id = 2, IsAvailable = false };
             _mockMenuRepo.Setup(r => r.GetByIdWithRecipesAsync(2)).ReturnsAsync(item);
 
-            // Act
+            //Act
             int portions = await _service.CalculateMaxAvailablePortionsAsync(2);
 
-            // Assert
+            //Assert
             Assert.Equal(0, portions);
         }
 
         /// <summary>
-        /// Негативний тест (Меню): Перевіряє викидання KeyNotFoundException для неіснуючої позиції меню.
+        /// Негативний тест: Перевіряє викидання KeyNotFoundException для неіснуючої позиції меню.
         /// Типи перевірок: Assert.ThrowsAsync.
         /// </summary>
         [Fact]
         public async Task CalculateMaxAvailablePortionsAsync_ItemNotFound_ThrowsKeyNotFoundException()
         {
-            // Arrange
+            //Arrange
             _mockMenuRepo.Setup(r => r.GetByIdWithRecipesAsync(404)).ReturnsAsync((MenuItem?)null);
 
-            // Act & Assert
+            //Act & Assert
             await Assert.ThrowsAsync<KeyNotFoundException>(() => _service.CalculateMaxAvailablePortionsAsync(404));
         }
     }
