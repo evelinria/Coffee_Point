@@ -1,6 +1,7 @@
 ﻿@model List<CoffeePoint.Models.MenuItem>
 @{
     ViewData["Title"] = "Меню кав'ярні";
+    var portions = ViewBag.Portions as Dictionary<int, int> ?? new Dictionary<int, int>();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -22,6 +23,7 @@
             <th>Категорія</th>
             <th>Ціна (грн)</th>
             <th>Склад (рецепт)</th>
+            <th>Доступно порцій</th>
         </tr>
     </thead>
     <tbody>
@@ -41,6 +43,7 @@
                         <span class="text-muted">Без рецепта</span>
                     }
                 </td>
+                <td class="max-portions">@(item.RecipeItems.Any() ? portions.GetValueOrDefault(item.Id).ToString() : "—")</td>
             </tr>
         }
     </tbody>

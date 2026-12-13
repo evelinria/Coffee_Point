@@ -1,6 +1,7 @@
 ﻿using CoffeePoint.Models;
 using CoffeePoint.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using CoffeePoint.Services;
 
 namespace CoffeePoint.Controllers
 {
@@ -8,11 +9,13 @@ namespace CoffeePoint.Controllers
     {
         private readonly IMenuRepository _menuRepo;
         private readonly IIngredientRepository _ingredientRepo;
+        private readonly MenuService _menuService;
 
-        public MenuController(IMenuRepository menuRepo, IIngredientRepository ingredientRepo)
+        public MenuController(IMenuRepository menuRepo, IIngredientRepository ingredientRepo, MenuService menuService)
         {
             _menuRepo = menuRepo;
             _ingredientRepo = ingredientRepo;
+            _menuService = menuService;
         }
 
         public async Task<IActionResult> Index(string? category)
@@ -20,6 +23,11 @@ namespace CoffeePoint.Controllers
             var items = await _menuRepo.GetAllWithRecipesAsync();
             if (!string.IsNullOrWhiteSpace(category))
                 items = items.Where(i => i.Category == category).ToList();
+
+            var portions = new Dictionary<int, int>();
+            foreach (var item in items)
+                portions[item.Id] = await _menuService.CalculateMaxAvailablePortionsAsync(item.Id);
+            ViewBag.Portions = portions;
 
             ViewBag.SelectedCategory = category;
             return View(items);

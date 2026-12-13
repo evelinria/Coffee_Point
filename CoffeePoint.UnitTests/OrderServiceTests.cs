@@ -272,5 +272,71 @@ namespace CoffeePoint.UnitTests
             _mockIngredientRepo.Verify(r => r.UpdateAsync(syrup), Times.Once);
             _mockOrderRepo.Verify(r => r.UpdateAsync(order), Times.Once);
         }
+
+        /// <summary>
+        /// Негативний тест (Фіча 3): при недійсному промокоді склад не списується.
+        /// Типи перевірок: Assert.ThrowsAsync, Assert.Equal, Verify(Times.Never).
+        /// </summary>
+        [Fact]
+        public async Task CreateOrderAsync_InvalidPromo_DoesNotDeductStock()
+        {
+            var beans = new Ingredient { Id = 1, StockQuantity = 500 };
+            var item = new MenuItem
+            {
+                Id = 5,
+                BasePrice = 50m,
+                IsAvailable = true,
+                RecipeItems = new List<RecipeItem>
+            { new() { IngredientId = 1, Ingredient = beans, RequiredAmount = 18 } }
+            };
+            _mockMenuRepo.Setup(r => r.GetByIdWithRecipesAsync(5)).ReturnsAsync(item);
+
+            await Assert.ThrowsAsync<ArgumentException>(
+                () => _service.CreateOrderAsync(new() { { 5, 1 } }, "FAKE"));
+
+            Assert.Equal(500, beans.StockQuantity);
+            _mockIngredientRepo.Verify(r => r.UpdateAsync(It.IsAny<Ingredient>()), Times.Never);
+        }
+        /// <summary>
+        /// Позитивний тест (Фіча 3): два замовлення поспіль отримують різні номери.
+        /// Типи перевірок: Assert.NotEqual.
+        /// </summary>
+        [Fact]
+        public async Task CreateOrderAsync_TwoOrdersInARow_HaveDifferentNumbers()
+        {
+            var item = new MenuItem { Id = 5, BasePrice = 50m, IsAvailable = true };
+            _mockMenuRepo.Setup(r => r.GetByIdWithRecipesAsync(5)).ReturnsAsync(item);
+            var items = new Dictionary<int, int> { { 5, 1 } };
+
+            var first = await _service.CreateOrderAsync(items);
+            var second = await _service.CreateOrderAsync(items);
+
+            Assert.NotEqual(first.OrderNumber, second.OrderNumber);
+        }
+
+        /// <summary>
+        /// Тест рівно на межі (Фіча 3): залишок дорівнює потрібній кількості.
+        /// Типи перевірок: Assert.Equal.
+        /// </summary>
+        [Fact]
+        public async Task CreateOrderAsync_StockExactlyEqualsRequired_DeductsToZero()
+        {
+            var milk = new Ingredient { Id = 2, StockQuantity = 400 };
+            var item = new MenuItem
+            {
+                Id = 7,
+                BasePrice = 80m,
+                IsAvailable = true,
+                RecipeItems = new List<RecipeItem>
+        {
+            new RecipeItem { IngredientId = 2, Ingredient = milk, RequiredAmount = 200 }
+        }
+            };
+            _mockMenuRepo.Setup(r => r.GetByIdWithRecipesAsync(7)).ReturnsAsync(item);
+
+            await _service.CreateOrderAsync(new Dictionary<int, int> { { 7, 2 } });
+
+            Assert.Equal(0, milk.StockQuantity);
+        }
     }
 }

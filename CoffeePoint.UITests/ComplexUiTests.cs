@@ -97,7 +97,7 @@ namespace CoffeePoint.UITests
             WaitForVisible(By.Id("btn-submit-order")).Click();
 
             var successAlert = WaitForVisible(By.Id("alert-success"));
-            Assert.Contains("170", successAlert.Text);
+            Assert.Contains("До сплати: 170", successAlert.Text);
 
             //Переходимо на склад і перевіряємо, що списалося 2 * 20г = 40г 
             Driver.Navigate().GoToUrl($"{BaseUrl}/Ingredients");

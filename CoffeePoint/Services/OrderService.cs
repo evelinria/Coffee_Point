@@ -77,7 +77,7 @@ namespace CoffeePoint.Services
             return (subTotal, discountAmount, finalTotal);
         }
 
-        //ФІЧА 3: Оформлення замовлення з перевіркою залишків та автоматичним списанням інгредієнтів
+        //Фіча 3: Оформлення замовлення з перевіркою залишків та автоматичним списанням інгредієнтів
         public async Task<Order> CreateOrderAsync(Dictionary<int, int> menuItemsWithQuantities, string? promoCode = null)
         {
             ValidateOrderLimits(menuItemsWithQuantities);
@@ -135,6 +135,9 @@ namespace CoffeePoint.Services
                 loadedIngredients[req.Key] = ingredient;
             }
 
+            //Перевірка промокоду та розрахунок ціни ДО списання зі складу
+            var priceInfo = CalculateOrderPrice(subTotal, promoCode);
+
             //Списання зі складу
             foreach (var req in requiredIngredients)
             {
@@ -143,11 +146,9 @@ namespace CoffeePoint.Services
                 await _ingredientRepo.UpdateAsync(ingredient);
             }
 
-            var priceInfo = CalculateOrderPrice(subTotal, promoCode);
-
             var order = new Order
             {
-                OrderNumber = $"CP-{DateTime.Now:HHmmss}",
+                OrderNumber = $"CP-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
                 CreatedAt = DateTime.Now,
                 Status = "Нове",
                 PromoCode = string.IsNullOrWhiteSpace(promoCode) ? null : promoCode.Trim().ToUpper(),
@@ -192,13 +193,6 @@ namespace CoffeePoint.Services
 
             order.Status = "Скасовано";
             await _orderRepo.UpdateAsync(order);
-        }
-
-        //Фіча 5: Отримання списку ресурсів із критичним залишком
-        public async Task<List<Ingredient>> GetLowStockAlertsAsync()
-        {
-            var allIngredients = await _ingredientRepo.GetAllAsync();
-            return allIngredients.Where(i => i.StockQuantity <= i.MinThreshold).ToList();
         }
     }
 }

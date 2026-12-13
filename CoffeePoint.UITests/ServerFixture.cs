@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Net.Http;
+using OpenQA.Selenium.Support.UI;
 
 namespace CoffeePoint.UITests
 {
@@ -50,14 +51,13 @@ namespace CoffeePoint.UITests
 
         private void WaitForServerReady()
         {
-            var deadline = DateTime.UtcNow.AddSeconds(15);
-            while (DateTime.UtcNow < deadline)
+            var wait = new DefaultWait<ServerFixture>(this)
             {
-                if (IsServerRunning())
-                    return;
-                Thread.Sleep(250);
-            }
-            throw new TimeoutException($"Не вдалося запустити вебсервер за адресою {BaseUrl}.");
+                Timeout = TimeSpan.FromSeconds(30),
+                PollingInterval = TimeSpan.FromMilliseconds(250),
+                Message = $"Не вдалося запустити вебсервер за адресою {BaseUrl}."
+            };
+            wait.Until(server => server.IsServerRunning());
         }
 
         public void Dispose()
