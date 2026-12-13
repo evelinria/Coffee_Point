@@ -1,4 +1,4 @@
-using CoffeePoint.Repositories;
+ï»¿using CoffeePoint.Repositories;
 using CoffeePoint.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,7 +22,7 @@ namespace CoffeePoint.Controllers
             ViewBag.LowStockAlerts = await _inventoryService.GetLowStockAlertsAsync();
             var orders = await _orderRepo.GetAllWithItemsAsync();
             ViewBag.TotalOrders = orders.Count;
-            ViewBag.TotalRevenue = orders.Where(o => o.Status != "Ñêàñîâàíî").Sum(o => o.TotalPrice);
+            ViewBag.TotalRevenue = orders.Where(o => o.Status != "Ð¡ÐºÐ°ÑÐ¾Ð²Ð°Ð½Ð¾").Sum(o => o.TotalPrice);
             ViewBag.MenuCount = (await _menuRepo.GetAllWithRecipesAsync()).Count;
             return View();
         }

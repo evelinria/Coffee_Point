@@ -1,4 +1,4 @@
-using CoffeePoint.Data;
+п»їusing CoffeePoint.Data;
 using CoffeePoint.Repositories;
 using CoffeePoint.Services;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +21,7 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-//Автоматичне створення бази даних та таблиць при запуску
+//РђРІС‚РѕРјР°С‚РёС‡РЅРµ СЃС‚РІРѕСЂРµРЅРЅСЏ Р±Р°Р·Рё РґР°РЅРёС… С‚Р° С‚Р°Р±Р»РёС†СЊ РїСЂРё Р·Р°РїСѓСЃРєСѓ
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -29,17 +29,17 @@ using (var scope = app.Services.CreateScope())
 
     if (!dbContext.Ingredients.Any())
     {
-        var beans = new CoffeePoint.Models.Ingredient { Name = "Зерна Арабіка", Unit = "г", StockQuantity = 1000, MinThreshold = 200 };
-        var milk = new CoffeePoint.Models.Ingredient { Name = "Молоко 3.2%", Unit = "мл", StockQuantity = 2000, MinThreshold = 500 };
-        var cups = new CoffeePoint.Models.Ingredient { Name = "Стаканчики 250мл", Unit = "шт", StockQuantity = 8, MinThreshold = 10 }; // Одразу критичний залишок для дашборду
+        var beans = new CoffeePoint.Models.Ingredient { Name = "Р—РµСЂРЅР° РђСЂР°Р±С–РєР°", Unit = "Рі", StockQuantity = 1000, MinThreshold = 200 };
+        var milk = new CoffeePoint.Models.Ingredient { Name = "РњРѕР»РѕРєРѕ 3.2%", Unit = "РјР»", StockQuantity = 2000, MinThreshold = 500 };
+        var cups = new CoffeePoint.Models.Ingredient { Name = "РЎС‚Р°РєР°РЅС‡РёРєРё 250РјР»", Unit = "С€С‚", StockQuantity = 8, MinThreshold = 10 }; // РћРґСЂР°Р·Сѓ РєСЂРёС‚РёС‡РЅРёР№ Р·Р°Р»РёС€РѕРє РґР»СЏ РґР°С€Р±РѕСЂРґСѓ
 
         dbContext.Ingredients.AddRange(beans, milk, cups);
         dbContext.SaveChanges();
 
         var latte = new CoffeePoint.Models.MenuItem
         {
-            Title = "Лате Класичний",
-            Category = "Кавові напої",
+            Title = "Р›Р°С‚Рµ РљР»Р°СЃРёС‡РЅРёР№",
+            Category = "РљР°РІРѕРІС– РЅР°РїРѕС—",
             BasePrice = 85m,
             IsAvailable = true,
             RecipeItems = new List<CoffeePoint.Models.RecipeItem>
@@ -52,8 +52,8 @@ using (var scope = app.Services.CreateScope())
 
         var espresso = new CoffeePoint.Models.MenuItem
         {
-            Title = "Еспресо",
-            Category = "Кавові напої",
+            Title = "Р•СЃРїСЂРµСЃРѕ",
+            Category = "РљР°РІРѕРІС– РЅР°РїРѕС—",
             BasePrice = 55m,
             IsAvailable = true,
             RecipeItems = new List<CoffeePoint.Models.RecipeItem>
