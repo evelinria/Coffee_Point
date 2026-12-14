@@ -1,0 +1,71 @@
+﻿@using CoffeePoint.Models
+@model CoffeePoint.Models.MenuItem
+@{
+    ViewData["Title"] = "Редагування позиції";
+    var ingredients = ViewBag.Ingredients as List<Ingredient> ?? new List<Ingredient>();
+}
+
+<h2 class="mb-3" id="page-title">Редагувати позицію</h2>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="col-md-6" id="menu-form">
+    <div asp-validation-summary="All" class="text-danger mb-2" id="validation-errors"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" id="input-title" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Category" class="form-label"></label>
+        <select asp-for="Category" class="form-select" id="input-category">
+            <option value="Кавові напої">Кавові напої</option>
+            <option value="Чай та інші напої">Чай та інші напої</option>
+            <option value="Десерти та випічка">Десерти та випічка</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BasePrice" class="form-label"></label>
+        <input asp-for="BasePrice" type="number" step="0.5" class="form-control" id="input-price" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" id="input-description"></textarea>
+    </div>
+
+    <div class="form-check mb-3">
+        <input asp-for="IsAvailable" class="form-check-input" id="input-available" />
+        <label asp-for="IsAvailable" class="form-check-label"></label>
+    </div>
+
+    @foreach (var r in ViewBag.Recipe as List<RecipeItem> ?? new List<RecipeItem>())
+    {
+        <div class="mb-2">
+            <label class="form-label">@r.Ingredient?.Name (@r.Ingredient?.Unit)</label>
+            <input type="number" name="amounts[@r.Id]" value="@r.RequiredAmount" step="1" required class="form-control recipe-amount" />
+        </div>
+    }
+
+    <hr />
+    <h5>Додати інгредієнт (необов'язково)</h5>
+    <div class="row mb-3">
+        <div class="col-md-7">
+            <label class="form-label">Інгредієнт</label>
+            <select name="ingredientId" class="form-select" id="select-recipe-ingredient">
+                <option value="">-- Без прив'язки --</option>
+                @foreach (var ing in ingredients)
+                {
+                    <option value="@ing.Id">@ing.Name (@ing.Unit)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label">Витрата на 1 порцію</label>
+            <input type="number" name="requiredAmount" step="1" class="form-control" id="input-recipe-amount" />
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-success" id="btn-submit-menu">Зберегти</button>
+    <a asp-action="Index" class="btn btn-secondary">Скасувати</a>
+</form>

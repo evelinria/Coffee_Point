@@ -7,28 +7,31 @@ namespace CoffeePoint.UITests
     public class ServerFixture : IDisposable
     {
         private readonly Process? _serverProcess;
-        public string BaseUrl { get; } = "https://localhost:7041";
+        public string BaseUrl { get; } = "https://localhost:7099";
 
         public ServerFixture()
         {
-            if (!IsServerRunning())
+            var solutionDir = Directory.GetParent(AppContext.BaseDirectory)!.Parent!.Parent!.Parent!.Parent!.FullName;
+            var webProjectPath = Path.Combine(solutionDir, "CoffeePoint");
+
+            // Кожен прогін починається з чистої тестової бази
+            foreach (var file in new[] { "coffeepoint.test.db", "coffeepoint.test.db-shm", "coffeepoint.test.db-wal" })
             {
-                //Пошук шляху до папки основного проєкту CoffeePoint
-                var solutionDir = Directory.GetParent(AppContext.BaseDirectory)!.Parent!.Parent!.Parent!.Parent!.FullName;
-                var webProjectPath = Path.Combine(solutionDir, "CoffeePoint");
-
-                var startInfo = new ProcessStartInfo
-                {
-                    FileName = "dotnet",
-                    Arguments = $"run --no-build --urls {BaseUrl}",
-                    WorkingDirectory = webProjectPath,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                };
-
-                _serverProcess = Process.Start(startInfo);
-                WaitForServerReady();
+                File.Delete(Path.Combine(webProjectPath, file));
             }
+
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = "dotnet",
+                Arguments = $"run --no-build --urls {BaseUrl}",
+                WorkingDirectory = webProjectPath,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            startInfo.Environment["ConnectionStrings__Default"] = "Data Source=coffeepoint.test.db";
+
+            _serverProcess = Process.Start(startInfo);
+            WaitForServerReady();
         }
 
         private bool IsServerRunning()

@@ -16,6 +16,7 @@
             <th>Мін. поріг</th>
             <th>Статус</th>
             <th>Поповнення складу</th>
+            <th>Дії</th>
         </tr>
     </thead>
     <tbody>
@@ -40,6 +41,13 @@
                         <input type="hidden" name="id" value="@item.Id" />
                         <input type="number" name="amount" step="1" min="1" value="100" class="form-control form-control-sm" style="width: 100px;" />
                         <button type="submit" class="btn btn-sm btn-outline-success">Поповнити</button>
+                    </form>
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary btn-edit">Редагувати</a>
+                    <form asp-action="Delete" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger btn-delete">Видалити</button>
                     </form>
                 </td>
             </tr>

@@ -80,5 +80,32 @@ namespace CoffeePoint.UnitTests
             //Act & Assert
             await Assert.ThrowsAsync<KeyNotFoundException>(() => _service.CalculateMaxAvailablePortionsAsync(404));
         }
+
+        /// <summary>
+        /// Тест на межі: залишку 0.3 при витраті 0.1 має вистачати рівно на 3 порції.
+        /// Типи перевірок: Assert.Equal.
+        /// </summary>
+        [Fact]
+        public async Task CalculateMaxAvailablePortionsAsync_FractionalAmounts_ReturnsExactCount()
+        {
+            // Arrange
+            var syrup = new Ingredient { Id = 1, StockQuantity = 0.3 };
+            var item = new MenuItem
+            {
+                Id = 1,
+                IsAvailable = true,
+                RecipeItems = new List<RecipeItem>
+        {
+            new() { IngredientId = 1, Ingredient = syrup, RequiredAmount = 0.1 }
+        }
+            };
+            _mockMenuRepo.Setup(r => r.GetByIdWithRecipesAsync(1)).ReturnsAsync(item);
+
+            // Act
+            int portions = await _service.CalculateMaxAvailablePortionsAsync(1);
+
+            // Assert
+            Assert.Equal(3, portions);
+        }
     }
 }

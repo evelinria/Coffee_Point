@@ -129,8 +129,10 @@ namespace CoffeePoint.Services
                 if (ingredient == null)
                     throw new KeyNotFoundException($"Інгредієнт ID {req.Key} відсутній у базі.");
 
-                if (ingredient.StockQuantity < req.Value)
+                if (ingredient.StockQuantity < Math.Round(req.Value, 2))
+                {
                     throw new InvalidOperationException($"Недостатньо ресурсу '{ingredient.Name}'. Потрібно: {req.Value} {ingredient.Unit}, є: {ingredient.StockQuantity} {ingredient.Unit}.");
+                }
 
                 loadedIngredients[req.Key] = ingredient;
             }

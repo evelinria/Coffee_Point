@@ -42,6 +42,11 @@ namespace CoffeePoint.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(MenuItem model, int? ingredientId, double? requiredAmount)
         {
+            if (ingredientId.HasValue && !(requiredAmount > 0))
+            {
+                ModelState.AddModelError("", "Витрата на порцію має бути більшою за 0.");
+            }
+
             if (!ModelState.IsValid)
             {
                 ViewBag.Ingredients = await _ingredientRepo.GetAllAsync();
@@ -59,6 +64,71 @@ namespace CoffeePoint.Controllers
 
             await _menuRepo.AddAsync(model);
             TempData["Success"] = $"Позицію '{model.Title}' додано до меню.";
+            return RedirectToAction(nameof(Index));
+        }
+        public async Task<IActionResult> Edit(int id)
+        {
+            var item = await _menuRepo.GetByIdWithRecipesAsync(id);
+            if (item == null) return NotFound();
+            ViewBag.Ingredients = await _ingredientRepo.GetAllAsync();
+            ViewBag.Recipe = item.RecipeItems.ToList();
+            return View(item);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id, MenuItem model, Dictionary<int, double> amounts,
+            int? ingredientId, double? requiredAmount, [FromServices] IOrderRepository orderRepo)
+        {
+            var item = await _menuRepo.GetByIdWithRecipesAsync(id);
+            if (item == null) return NotFound();
+
+            bool recipeChanged = ingredientId.HasValue ||
+                item.RecipeItems.Any(r => amounts.TryGetValue(r.Id, out var a) && a != r.RequiredAmount);
+
+            if (amounts.Values.Any(a => a <= 0) || (ingredientId.HasValue && !(requiredAmount > 0)))
+                ModelState.AddModelError("", "Витрата на порцію має бути більшою за 0.");
+
+            if (ingredientId.HasValue && item.RecipeItems.Any(r => r.IngredientId == ingredientId))
+                ModelState.AddModelError("", "Цей інгредієнт уже є в рецепті.");
+
+            //Скасування замовлення повертає інгредієнти за поточним рецептом
+            if (recipeChanged && (await orderRepo.GetAllWithItemsAsync())
+                    .Any(o => o.Status == "Нове" && o.OrderItems.Any(i => i.MenuItemId == id)))
+                ModelState.AddModelError("", "Не можна змінити рецепт, поки є нові замовлення з цією позицією.");
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Ingredients = await _ingredientRepo.GetAllAsync();
+                ViewBag.Recipe = item.RecipeItems.ToList();
+                return View(model);
+            }
+
+            item.Title = model.Title;
+            item.Description = model.Description;
+            item.Category = model.Category;
+            item.BasePrice = model.BasePrice;
+            item.IsAvailable = model.IsAvailable;
+
+            foreach (var r in item.RecipeItems)
+                if (amounts.TryGetValue(r.Id, out var a)) r.RequiredAmount = a;
+            if (ingredientId.HasValue)
+                item.RecipeItems.Add(new RecipeItem { IngredientId = ingredientId.Value, RequiredAmount = requiredAmount!.Value });
+
+            await _menuRepo.UpdateAsync(item);
+            TempData["Success"] = $"Позицію '{item.Title}' оновлено.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Delete(int id, [FromServices] IOrderRepository orderRepo)
+        {
+            if ((await orderRepo.GetAllWithItemsAsync()).Any(o => o.OrderItems.Any(i => i.MenuItemId == id)))
+                TempData["Error"] = "Не можна видалити позицію, яка є в замовленнях. Зніміть її з продажу.";
+            else
+            {
+                await _menuRepo.DeleteAsync(id);
+                TempData["Success"] = "Позицію видалено з меню.";
+            }
             return RedirectToAction(nameof(Index));
         }
     }

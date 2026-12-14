@@ -24,6 +24,7 @@
             <th>Ціна (грн)</th>
             <th>Склад (рецепт)</th>
             <th>Доступно порцій</th>
+            <th>Дії</th>
         </tr>
     </thead>
     <tbody>
@@ -44,6 +45,13 @@
                     }
                 </td>
                 <td class="max-portions">@(item.RecipeItems.Any() ? portions.GetValueOrDefault(item.Id).ToString() : "—")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary btn-edit">Редагувати</a>
+                    <form asp-action="Delete" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger btn-delete">Видалити</button>
+                    </form>
+                </td>
             </tr>
         }
     </tbody>

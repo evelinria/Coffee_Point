@@ -151,5 +151,24 @@ namespace CoffeePoint.UITests
             var errorAlert = WaitForVisible(By.Id("order-error-alert"));
             Assert.Contains("Недійсний", errorAlert.Text);
         }
+        /// <summary>
+        /// Базовий UI-тест 7: Негативна перевірка форми меню (нульова витрата інгредієнта має показати помилку).
+        /// </summary>
+        [Fact]
+        public void Menu_ZeroRecipeAmount_ShowsValidationError()
+        {
+            Driver.Navigate().GoToUrl($"{BaseUrl}/Menu/Create");
+            WaitForVisible(By.Id("input-title")).SendKeys($"Капучино_{Guid.NewGuid().ToString("N")[..5]}");
+            var price = WaitForVisible(By.Id("input-price"));
+            price.Clear();
+            price.SendKeys("70");
+            new SelectElement(WaitForVisible(By.Id("select-recipe-ingredient"))).SelectByText("Молоко 3.2% (мл)");
+            WaitForVisible(By.Id("input-recipe-amount")).SendKeys("0");
+
+            WaitForVisible(By.Id("btn-submit-menu")).Click();
+
+            var errors = WaitForVisible(By.Id("validation-errors"));
+            Assert.Contains("більшою за 0", errors.Text);
+        }
     }
 }

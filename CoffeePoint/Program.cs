@@ -5,8 +5,11 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var connectionString = builder.Configuration.GetConnectionString("Default")
+    ?? "Data Source=coffeepoint.db";
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite("Data Source=coffeepoint.db"));
+    options.UseSqlite(connectionString));
 
 
 builder.Services.AddScoped<IIngredientRepository, IngredientRepository>();
